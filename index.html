@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÖMRÜM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Dancing+Script:wght@500;700&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #050509;
+      --bg-mid: #100e1c;
+      --gold: #f5d08a;
+      --rose: #f2a6b3;
+      --lavender: #c8b6ff;
+      --text-light: #f6f2eb;
+      --envelope-body: #2a1d2b;
+      --envelope-flap: #3a263b;
+      --envelope-inner: #1d131e;
+      --paper-bg: #fcf7ee;
+      --paper-text: #2e2420;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ==================== 1. HAVAİ FİŞEK & ÖMRÜM ==================== */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: crosshair;
+      background: radial-gradient(circle at 50% 100%, #141024 0%, #050509 70%);
+    }
+
+    #fireworksCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 20px;
+    }
+
+    .title-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .omrum-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(3.4rem, 11vw, 7.5rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      color: #fff6e6;
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      text-shadow:
+        0 0 18px rgba(245, 208, 138, 0.7),
+        0 0 42px rgba(242, 166, 179, 0.45),
+        0 0 80px rgba(200, 182, 255, 0.3);
+      animation: fadeReveal 3.2s ease forwards 0.6s;
+      user-select: none;
+    }
+
+    /* ==================== GERÇEKÇİ KÜÇÜK KEDİ (EFE) ==================== */
+    .efe-cat {
+      position: absolute;
+      top: -54px;
+      left: 20px;
+      width: 82px;
+      height: 58px;
+      z-index: 10;
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      opacity: 0;
+      animation: fadeInSimple 1.2s ease forwards 2.2s;
+    }
+
+    .efe-cat:active {
+      cursor: grabbing;
+    }
+
+    .efe-cat svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 4px 10px rgba(245, 208, 138, 0.4));
+      transition: transform 0.15s ease;
+    }
+
+    .efe-cat.facing-left svg {
+      transform: scaleX(-1);
+    }
+
+    .efe-cat.walking .cat-leg-1 {
+      animation: legSwing 0.36s infinite alternate ease-in-out;
+      transform-origin: 33px 39px;
+    }
+
+    .efe-cat.walking .cat-leg-2 {
+      animation: legSwing 0.36s infinite alternate-reverse ease-in-out;
+      transform-origin: 58px 39px;
+    }
+
+    .cat-tail {
+      animation: tailWag 1.8s infinite ease-in-out;
+      transform-origin: 18px 35px;
+    }
+
+    .efe-tooltip {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: rgba(20, 16, 30, 0.92);
+      color: var(--gold);
+      border: 1px solid rgba(245, 208, 138, 0.65);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .efe-cat:hover .efe-tooltip,
+    .efe-cat.dragging .efe-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    @keyframes legSwing {
+      from { transform: rotate(-16deg); }
+      to { transform: rotate(16deg); }
+    }
+
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(14deg); }
+    }
+
+    .omrum-sub {
+      margin-top: 16px;
+      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      color: rgba(246, 242, 235, 0.78);
+      opacity: 0;
+      animation: fadeInSimple 2s ease forwards 2.2s;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 34px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(245, 208, 138, 0.85);
+      text-decoration: none;
+      opacity: 0;
+      animation: fadeInSimple 1.5s ease forwards 3s, bounce 2.2s infinite ease-in-out 3.5s;
+    }
+
+    .scroll-hint span.arrow {
+      font-size: 1.3rem;
+    }
+
+    @keyframes fadeReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeInSimple {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    /* ==================== 2. SIRALI 3D ANİMASYONLU MEKTUP ==================== */
+    .letter-section {
+      min-height: 115vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 20px 100px;
+      background: linear-gradient(180deg, var(--bg-dark) 0%, #110d1b 50%, var(--bg-dark) 100%);
+      position: relative;
+    }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .section-desc {
+      font-size: 1rem;
+      color: rgba(246, 242, 235, 0.68);
+      margin-bottom: 90px;
+      text-align: center;
+    }
+
+    .envelope-stage {
+      position: relative;
+      width: 520px;
+      max-width: 94vw;
+      height: 330px;
+      perspective: 1600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--envelope-inner);
+      border-radius: 8px;
+      box-shadow: 0 30px 75px rgba(0, 0, 0, 0.72);
+    }
+
+    /* 1. Adım: Mühür kalkar */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e05a77, #7a1c32);
+      border: 2px solid rgba(245, 208, 138, 0.65);
+      color: #ffe8e8;
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 8;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+    }
+
+    .wax-seal:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .envelope.seal-off .wax-seal {
+      transform: translate(-50%, -85%) scale(0.6);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 2. Adım: Kapak açılır */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: var(--envelope-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 6;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    .envelope.flap-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .envelope-front::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top right, var(--envelope-body) 49.5%, transparent 50%),
+        linear-gradient(to top left, #241825 49.5%, transparent 50%),
+        linear-gradient(to top, #2f2030 0%, #2f2030 50%, transparent 50%);
+      clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    /* 3. & 4. Adım: Kağıt çıkar ve katı açılır (sağa-sola genişleyerek) */
+    .letter-paper {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 88%;
+      background: var(--paper-bg);
+      color: var(--paper-text);
+      border-radius: 6px;
+      padding: 34px 40px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+      /* Kapalı & katlı başlangıç hali */
+      transform: translate(-50%, -44%) scaleY(0.52);
+      transform-origin: center center;
+      opacity: 0;
+      pointer-events: none;
+      overflow: visible;
+      transition:
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease,
+        box-shadow 0.5s ease;
+    }
+
+    /* Katlı çizgi hissi */
+    .letter-paper::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(120, 90, 70, 0.14), transparent);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    /* 3. Adım: Katlı halde zarfın içinden yukarı süzülür */
+    .envelope.paper-out .letter-paper {
+      opacity: 1;
+      z-index: 10;
+      transform: translate(-50%, -105%) scaleY(0.55);
+    }
+
+    /* 4. Adım: Katı açılır, sağa-sola genişler ve tüm yazı görünür */
+    .envelope.paper-unfold .letter-paper {
+      opacity: 1;
+      z-index: 12;
+      width: min(760px, 92vw);
+      transform: translate(-50%, -52%) scaleY(1);
+      pointer-events: auto;
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(212, 185, 145, 0.5);
+    }
+
+    .envelope.paper-unfold .letter-paper::before {
+      opacity: 0.4;
+    }
+
+    .letter-inner {
+      opacity: 0;
+      transform: scaleY(0.95);
+      transition: opacity 0.45s ease 0.15s, transform 0.45s ease 0.15s;
+    }
+
+    .envelope.paper-unfold .letter-inner {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    .letter-paper h3 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 4vw, 2.5rem);
+      color: #8f3a4f;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .letter-text {
+      font-size: clamp(0.96rem, 1.5vw, 1.06rem);
+      line-height: 1.78;
+      white-space: pre-wrap;
+    }
+
+    .toggle-letter-btn {
+      margin-top: 76px;
+      padding: 12px 30px;
+      background: transparent;
+      border: 1px solid rgba(245, 208, 138, 0.6);
+      color: var(--gold);
+      border-radius: 30px;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+      position: relative;
+      z-index: 15;
+    }
+
+    .toggle-letter-btn:hover {
+      background: var(--gold);
+      color: var(--bg-dark);
+    }
+
+    /* ==================== 3. TEK POLAROID FOTOĞRAF ==================== */
+    .photo-section {
+      min-height: 95vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px 100px;
+      background: radial-gradient(circle at center, #1b1326 0%, var(--bg-dark) 75%);
+    }
+
+    .polaroid-card {
+      position: relative;
+      width: 380px;
+      max-width: 90vw;
+      background: #f9f6f0;
+      padding: 18px 18px 64px;
+      border-radius: 4px;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.72),
+        0 0 40px rgba(245, 208, 138, 0.12);
+      transform: rotate(-1.5deg);
+      transition: transform 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-6px);
+      box-shadow:
+        0 32px 72px rgba(0, 0, 0, 0.8),
+        0 0 50px rgba(242, 166, 179, 0.2);
+    }
+
+    .polaroid-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #231d2b;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .polaroid-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-caption {
+      position: absolute;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: #2f2626;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px;
+      font-size: 0.8rem;
+      color: rgba(246, 242, 235, 0.45);
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 560px) {
+      .efe-cat {
+        width: 60px;
+        height: 44px;
+        top: -40px;
+      }
+
+      .envelope-stage {
+        height: 250px;
+      }
+
+      .letter-paper {
+        padding: 24px 20px;
+      }
+
+      .envelope.paper-unfold .letter-paper {
+        width: 94vw;
+        transform: translate(-50%, -50%) scaleY(1);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HAVAİ FİŞEK & ÖMRÜM & KEDİ EFE -->
+  <section class="hero" id="hero">
+    <canvas id="fireworksCanvas"></canvas>
+    <div class="hero-content">
+      <div class="title-wrapper" id="titleWrapper">
+        <!-- Daha Gerçekçi Dolaşan & Sürüklenebilir Kedi: Efe -->
+        <div class="efe-cat walking" id="efeCat">
+          <div class="efe-tooltip">Efe</div>
+          <svg viewBox="0 0 96 64" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="furGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#e8c8a0" />
+                <stop offset="55%" stop-color="#c99e72" />
+                <stop offset="100%" stop-color="#9e744c" />
+              </linearGradient>
+              <linearGradient id="bellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f7e6d0" />
+                <stop offset="100%" stop-color="#e0c29e" />
+              </linearGradient>
+            </defs>
+
+            <path class="cat-tail" d="M18 35 C6 33, 2 22, 9 13 C12 9, 17 10, 16 15" fill="none" stroke="url(#furGrad)" stroke-width="5.5" stroke-linecap="round" />
+            <path class="cat-leg-2" d="M27 39 L24 54 C24 56, 28 57, 29 55 L32 41" fill="#8f6743" />
+            <path class="cat-leg-1" d="M55 39 L52 54 C52 56, 56 57, 57 55 L60 41" fill="#8f6743" />
+            <ellipse cx="42" cy="36" rx="22" ry="11.5" fill="url(#furGrad)" />
+            <ellipse cx="42" cy="41.5" rx="14" ry="5.5" fill="url(#bellyGrad)" opacity="0.85" />
+            <path d="M31 26 C32 30, 31 33, 30 35" stroke="#6b4829" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+            <path d="M38 25 C39 29, 38 33, 37 36" stroke="#6b4829" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+            <path d="M45 25 C46 29, 45 33, 44 35" stroke="#6b4829" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+            <path d="M52 26 C53 29, 52 32, 51 34" stroke="#6b4829" stroke-width="1.8" stroke-linecap="round" opacity="0.6" />
+            <path class="cat-leg-1" d="M31 38 L29 55 C29 57.5, 34 57.5, 35 55 L37 39" fill="url(#furGrad)" />
+            <path class="cat-leg-2" d="M58 38 L57 55 C57 57.5, 62 57.5, 63 55 L64 38" fill="url(#furGrad)" />
+            <ellipse cx="62" cy="30" rx="8" ry="9" fill="#e8cfb0" />
+            <ellipse cx="68" cy="23" rx="12" ry="10.5" fill="url(#furGrad)" />
+            <ellipse cx="70" cy="26.5" rx="8" ry="5.5" fill="url(#bellyGrad)" opacity="0.8" />
+            <polygon points="59,17 58,4 66,13" fill="url(#furGrad)" />
+            <polygon points="60.5,15.5 60,7.5 64.5,13" fill="#e0a2a8" opacity="0.8" />
+            <polygon points="70,13 78,4 78,17" fill="url(#furGrad)" />
+            <polygon points="71.5,13 76.5,7.5 76.5,15.5" fill="#e0a2a8" opacity="0.8" />
+            <path d="M64 15 L66 18 L68 15 L70 18 L72 15" fill="none" stroke="#6b4829" stroke-width="1.3" stroke-linecap="round" opacity="0.6" />
+            <ellipse cx="64.5" cy="22" rx="2.1" ry="2.4" fill="#3a6b4f" />
+            <ellipse cx="64.5" cy="22" rx="1" ry="1.9" fill="#121014" />
+            <circle cx="65.2" cy="21" r="0.6" fill="#fff" />
+            <ellipse cx="73" cy="22" rx="2.1" ry="2.4" fill="#3a6b4f" />
+            <ellipse cx="73" cy="22" rx="1" ry="1.9" fill="#121014" />
+            <circle cx="73.7" cy="21" r="0.6" fill="#fff" />
+            <polygon points="67.5,25 70.5,25 69,27" fill="#c96f7b" />
+            <path d="M69 27 C67.5 29, 66 29, 65.5 28 M69 27 C70.5 29, 72 29, 72.5 28" fill="none" stroke="#4a311d" stroke-width="0.9" stroke-linecap="round" />
+            <path d="M62 25.5 L53 24 M62 27 L52 27.5 M62.5 28.5 L54 30.5" stroke="#fff7ec" stroke-width="0.7" stroke-linecap="round" opacity="0.85" />
+            <path d="M76 25.5 L85 24 M76 27 L86 27.5 M75.5 28.5 L84 30.5" stroke="#fff7ec" stroke-width="0.7" stroke-linecap="round" opacity="0.85" />
+          </svg>
+        </div>
+
+        <h1 class="omrum-title">ÖMRÜM</h1>
+      </div>
+      <p class="omrum-sub">Ekranı kaydır, burayı senin için yaptım </p>
+    </div>
+    <a href="#mektup" class="scroll-hint">
+      <span>Aşağı Kaydır</span>
+      <span class="arrow">↓</span>
+    </a>
+  </section>
+
+  <!-- 2. ANİMASYONLU MEKTUP -->
+  <section class="letter-section" id="mektup">
+    <h2 class="section-title">Sana Bir Mektubum Var</h2>
+    <p class="section-desc">Açmak için kalp mühre tıkla</p>
+
+    <div class="envelope-stage">
+      <div class="envelope" id="envelope">
+        <div class="envelope-flap"></div>
+
+        <div class="letter-paper" id="letterPaper">
+          <div class="letter-inner">
+            <h3>Canım Sevgilim,</h3>
+            <div class="letter-text">Bu satırları sana ne kadar değer verdiğimi ve hayatımda nasıl bir yerin olduğunu bir kez daha hatırlatmak için yazıyorum. Bazen günün koşturmacasında kelimeler yetersiz kalıyor, ama seninle geçen her an bana dünyanın en güzel huzurunu veriyor.
+
+Gülüşün, sesin, yanımda olman… En sıradan günleri bile benim için özel kılan sensin. Zorlandığımda omzumda hissettiğim güç, mutlu olduğumda ilk paylaşmak istediğim kişi hep sen oldun.
+
+İyi ki yollarımız kesişmiş. Önümüzde daha birlikte güleceğimiz, biriktireceğimiz çok güzel anılar var. Seninle her şeye varım.
+
+Seni çok seviyorum. İyi ki benimsin, iyiki benim ömrümsün.</div>
+          </div>
+        </div>
+
+        <div class="envelope-front"></div>
+        <button class="wax-seal" id="waxSeal" title="Mektubu Aç">♥</button>
+      </div>
+    </div>
+
+    <button class="toggle-letter-btn" id="toggleLetterBtn">Mektubu Aç</button>
+  </section>
+
+  <!-- 3. TEK POLAROID FOTOĞRAF -->
+  <section class="photo-section" id="fotograf">
+    <h2 class="section-title" style="margin-bottom: 42px;">Sabırsızlıkla beklediğim gün</h2>
+
+    <div class="polaroid-card">
+      <div class="polaroid-img-wrap">
+        <img
+          id="couplePhoto"
+          src="biz.jpg"
+          alt="Birlikte fotoğrafımız"
+        />
+      </div>
+      <div class="polaroid-caption">Sonsuzluğum...</div>
+    </div>
+  </section>
+
+  <footer>ÖMRÜM ♥</footer>
+
+  <script>
+    /* ==================== GERÇEKÇİ HAVAİ FİŞEK MOTORU ==================== */
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = (canvas.width = window.innerWidth);
+    let ch = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
+    });
+
+    const random = (min, max) => Math.random() * (max - min) + min;
+
+    const palettes = [
+      { hue: 40, spread: 18 },
+      { hue: 345, spread: 16 },
+      { hue: 270, spread: 22 },
+      { hue: 200, spread: 20 },
+      { hue: 22, spread: 15 },
+    ];
+
+    const rockets = [];
+    const sparks = [];
+    const flashes = [];
+
+    class Flash {
+      constructor(x, y, hue, radius) {
+        this.x = x;
+        this.y = y;
+        this.hue = hue;
+        this.radius = radius;
+        this.alpha = 0.22;
+      }
+      update() {
+        this.alpha *= 0.86;
+        return this.alpha > 0.01;
+      }
+      draw() {
+        const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+        g.addColorStop(0, `hsla(${this.hue}, 100%, 88%, ${this.alpha})`);
+        g.addColorStop(1, `hsla(${this.hue}, 100%, 50%, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    class Rocket {
+      constructor(sx, sy, tx, ty) {
+        this.x = sx;
+        this.y = sy;
+        this.tx = tx;
+        this.ty = ty;
+
+        this.coords = [];
+        for (let i = 0; i < 6; i++) this.coords.push([sx, sy]);
+
+        this.angle = Math.atan2(ty - sy, tx - sx);
+        this.speed = random(3.2, 4.5);
+        this.acceleration = 1.028;
+
+        const pal = palettes[Math.floor(Math.random() * palettes.length)];
+        this.hue = pal.hue + random(-pal.spread, pal.spread);
+        this.type = Math.floor(Math.random() * 3);
+      }
+
+      update() {
+        this.coords.pop();
+        this.coords.unshift([this.x, this.y]);
+
+        this.speed *= this.acceleration;
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed;
+
+        if (this.y <= this.ty) {
+          this.x = this.tx;
+          this.y = this.ty;
+          this.explode();
+          return false;
+        }
+        return true;
+      }
+
+      explode() {
+        const baseHue = this.type === 1 ? random(36, 48) : this.hue;
+        flashes.push(new Flash(this.x, this.y, baseHue, random(120, 190)));
+
+        if (this.type === 0) {
+          const count = Math.floor(random(85, 115));
+          for (let i = 0; i < count; i++) {
+            sparks.push(new Spark(this.x, this.y, baseHue + random(-14, 14), random(1.5, 9.0), 0.96, 0.08, 0.011));
+          }
+        } else if (this.type === 1) {
+          const count = Math.floor(random(70, 95));
+          for (let i = 0; i < count; i++) {
+            sparks.push(new Spark(this.x, this.y, random(36, 52), random(1.2, 7.5), 0.972, 0.11, 0.0065, true));
+          }
+        } else {
+          const outer = 68;
+          for (let i = 0; i < outer; i++) {
+            const angle = (Math.PI * 2 * i) / outer + random(-0.04, 0.04);
+            sparks.push(new Spark(this.x, this.y, baseHue, random(6.2, 7.4), 0.962, 0.075, 0.011, false, angle));
+          }
+          const innerHue = (baseHue + 160) % 360;
+          const inner = 36;
+          for (let i = 0; i < inner; i++) {
+            const angle = (Math.PI * 2 * i) / inner + random(-0.06, 0.06);
+            sparks.push(new Spark(this.x, this.y, innerHue, random(2.4, 3.8), 0.955, 0.06, 0.014, false, angle));
+          }
+        }
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.moveTo(this.coords[this.coords.length - 1][0], this.coords[this.coords.length - 1][1]);
+        ctx.lineTo(this.x, this.y);
+        ctx.strokeStyle = `hsla(${this.hue}, 100%, 78%, 0.9)`;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+      }
+    }
+
+    class Spark {
+      constructor(x, y, hue, speed, friction, gravity, decay, isWillow = false, fixedAngle = null) {
+        this.x = x;
+        this.y = y;
+        this.coords = [];
+        const tailLen = isWillow ? 8 : 5;
+        for (let i = 0; i < tailLen; i++) this.coords.push([x, y]);
+
+        this.angle = fixedAngle !== null ? fixedAngle : random(0, Math.PI * 2);
+        this.speed = speed;
+        this.friction = friction;
+        this.gravity = gravity;
+        this.hue = hue;
+        this.brightness = random(58, 86);
+        this.alpha = 1;
+        this.decay = decay * random(0.85, 1.3);
+        this.isWillow = isWillow;
+        this.twinkle = Math.random() < 0.45;
+      }
+
+      update() {
+        this.coords.pop();
+        this.coords.unshift([this.x, this.y]);
+
+        this.speed *= this.friction;
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed + this.gravity;
+        this.alpha -= this.decay;
+
+        return this.alpha > 0.02;
+      }
+
+      draw() {
+        let drawAlpha = this.alpha;
+        if (this.twinkle && this.alpha < 0.55) {
+          drawAlpha *= Math.random() > 0.35 ? 1 : 0.2;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(this.coords[this.coords.length - 1][0], this.coords[this.coords.length - 1][1]);
+        ctx.lineTo(this.x, this.y);
+        ctx.strokeStyle = `hsla(${this.hue}, 100%, ${this.brightness}%, ${drawAlpha})`;
+        ctx.lineWidth = this.isWillow ? 1.5 : random(1.4, 2.4);
+        ctx.stroke();
+      }
+    }
+
+    function launchRocket(targetX, targetY) {
+      const startX = cw * random(0.1, 0.9);
+      const startY = ch;
+      rockets.push(new Rocket(startX, startY, targetX, targetY));
+    }
+
+    function loop() {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(5, 5, 10, 0.2)';
+      ctx.fillRect(0, 0, cw, ch);
+
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        flashes[i].draw();
+        if (!flashes[i].update()) flashes.splice(i, 1);
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        rockets[i].draw();
+        if (!rockets[i].update()) rockets.splice(i, 1);
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        sparks[i].draw();
+        if (!sparks[i].update()) sparks.splice(i, 1);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+
+    function autoLaunch() {
+      launchRocket(cw * random(0.08, 0.92), ch * random(0.1, 0.55));
+      if (Math.random() < 0.45) {
+        setTimeout(() => launchRocket(cw * random(0.1, 0.9), ch * random(0.12, 0.5)), 240);
+      }
+      setTimeout(autoLaunch, random(700, 1250));
+    }
+
+    setTimeout(() => launchRocket(cw * 0.22, ch * 0.28), 200);
+    setTimeout(() => launchRocket(cw * 0.5, ch * 0.18), 550);
+    setTimeout(() => launchRocket(cw * 0.78, ch * 0.26), 900);
+    setTimeout(autoLaunch, 1500);
+
+    document.getElementById('hero').addEventListener('click', (e) => {
+      if (e.target.closest('#efeCat')) return;
+      launchRocket(e.clientX, e.clientY);
+    });
+
+    /* ==================== KÜÇÜK KEDİ (EFE) HAREKET & SÜRÜKLEME ==================== */
+    const efeCat = document.getElementById('efeCat');
+    const titleWrapper = document.getElementById('titleWrapper');
+
+    let catX = 20;
+    let catDir = 1;
+    let isDragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let isPaused = false;
+
+    efeCat.addEventListener('mouseenter', () => {
+      isPaused = true;
+      efeCat.classList.remove('walking');
+    });
+
+    efeCat.addEventListener('mouseleave', () => {
+      if (!isDragging) {
+        isPaused = false;
+        efeCat.classList.add('walking');
+      }
+    });
+
+    function moveCat() {
+      if (!isDragging && !isPaused) {
+        const maxWalkX = Math.max(20, titleWrapper.offsetWidth - efeCat.offsetWidth - 10);
+        catX += catDir * 0.85;
+
+        if (catX >= maxWalkX) {
+          catX = maxWalkX;
+          catDir = -1;
+          efeCat.classList.add('facing-left');
+        } else if (catX <= 0) {
+          catX = 0;
+          catDir = 1;
+          efeCat.classList.remove('facing-left');
+        }
+
+        efeCat.style.left = `${catX}px`;
+      }
+      requestAnimationFrame(moveCat);
+    }
+
+    requestAnimationFrame(moveCat);
+
+    efeCat.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      isDragging = true;
+      isPaused = true;
+      efeCat.classList.add('dragging');
+      efeCat.classList.remove('walking');
+      efeCat.setPointerCapture(e.pointerId);
+
+      const catRect = efeCat.getBoundingClientRect();
+      dragOffsetX = e.clientX - catRect.left;
+      dragOffsetY = e.clientY - catRect.top;
+    });
+
+    efeCat.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const wrapRect = titleWrapper.getBoundingClientRect();
+
+      let newLeft = e.clientX - wrapRect.left - dragOffsetX;
+      let newTop = e.clientY - wrapRect.top - dragOffsetY;
+
+      const minLeft = -20;
+      const maxLeft = wrapRect.width - efeCat.offsetWidth + 20;
+      const minTop = -65;
+      const maxTop = wrapRect.height - 10;
+
+      newLeft = Math.max(minLeft, Math.min(maxLeft, newLeft));
+      newTop = Math.max(minTop, Math.min(maxTop, newTop));
+
+      catX = newLeft;
+      efeCat.style.left = `${newLeft}px`;
+      efeCat.style.top = `${newTop}px`;
+    });
+
+    efeCat.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      efeCat.classList.remove('dragging');
+      efeCat.releasePointerCapture(e.pointerId);
+      setTimeout(() => {
+        isPaused = false;
+        efeCat.classList.add('walking');
+      }, 300);
+    });
+
+    /* ==================== SIRALI MEKTUP ANİMASYONU ==================== */
+    const envelope = document.getElementById('envelope');
+    const waxSeal = document.getElementById('waxSeal');
+    const toggleLetterBtn = document.getElementById('toggleLetterBtn');
+
+    let isLetterOpen = false;
+    let isAnimating = false;
+
+    function openLetterSequence() {
+      if (isAnimating || isLetterOpen) return;
+      isAnimating = true;
+      toggleLetterBtn.textContent = 'Mektubu Kapat';
+
+      // 1. Mühür kalkar
+      envelope.classList.add('seal-off');
+
+      // 2. Kapak açılır
+      setTimeout(() => {
+        envelope.classList.add('flap-open');
+      }, 320);
+
+      // 3. Katlı kağıt zarfın içinden yukarı çıkar
+      setTimeout(() => {
+        envelope.classList.add('paper-out');
+      }, 850);
+
+      // 4. Kağıt sağa-sola genişleyip katı açılır
+      setTimeout(() => {
+        envelope.classList.add('paper-unfold');
+        isLetterOpen = true;
+        isAnimating = false;
+      }, 1500);
+    }
+
+    function closeLetterSequence() {
+      if (isAnimating || !isLetterOpen) return;
+      isAnimating = true;
+      toggleLetterBtn.textContent = 'Mektubu Aç';
+
+      // 1. Kağıt katlanır ve daralır
+      envelope.classList.remove('paper-unfold');
+
+      // 2. Katlı kağıt zarfın içine geri girer
+      setTimeout(() => {
+        envelope.classList.remove('paper-out');
+      }, 650);
+
+      // 3. Kapak kapanır
+      setTimeout(() => {
+        envelope.classList.remove('flap-open');
+      }, 1250);
+
+      // 4. Mühür geri yerine oturur
+      setTimeout(() => {
+        envelope.classList.remove('seal-off');
+        isLetterOpen = false;
+        isAnimating = false;
+      }, 1780);
+    }
+
+    function toggleEnvelope() {
+      if (isLetterOpen) {
+        closeLetterSequence();
+      } else {
+        openLetterSequence();
+      }
+    }
+
+    waxSeal.addEventListener('click', toggleEnvelope);
+    toggleLetterBtn.addEventListener('click', toggleEnvelope);
+  </script>
+</body>
+</html>
